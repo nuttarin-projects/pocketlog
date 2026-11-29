@@ -9,7 +9,7 @@
 </head>
 <body class="bg-light">
 
-<div class="container py-4" style="max-width: 850px;">
+<div class="container py-4" style="max-width: 1100px;">
     <!-- ส่วนหัว ชื่อผู้ใช้ ปุ่มออกจากระบบ และตัวเลือกเดือน -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
         <div class="d-flex align-items-center gap-3">
@@ -27,6 +27,7 @@
             </form>
 
             <!-- ปุ่มออกจากระบบ -->
+            <a href="{{ route('pocketlog.dashboard') }}" class="btn btn-sm btn-primary">📊 ดู Dashboard</a>
             <form method="POST" action="{{ route('logout') }}">
                 @csrf
                 <button type="submit" class="btn btn-sm btn-outline-danger text-nowrap">ออกจากระบบ</button>
@@ -99,48 +100,93 @@
             </form>
         </div>
     </div>
-
-    <!-- ตารางแสดงรายการรายวัน -->
-    <div class="card border-0 shadow-sm">
-        <div class="card-header bg-white py-3">
-            <h5 class="mb-0">รายการประจำเดือน {{ $selectedMonth }}</h5>
+    <!-- ตารางแสดงรายการแยก รายรับ (ซ้าย) และ รายจ่าย (ขวา) -->
+    <div class="row g-4">
+        <!-- ฝั่งซ้าย: ตารางรายรับ -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-success text-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">📈 รายการรายรับ</h6>
+                    <span class="badge bg-white text-success">+{{ number_format($totalIncome, 2) }}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>วันที่</th>
+                                <th>รายการ</th>
+                                <th class="text-end">จำนวนเงิน</th>
+                                <th class="text-center">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($incomes as $item)
+                                <tr>
+                                    <td class="text-muted small">{{ \Carbon\Carbon::parse($item->transaction_date)->format('d/m') }}</td>
+                                    <td class="fw-medium">{{ $item->title }}</td>
+                                    <td class="text-end fw-bold text-success">+{{ number_format($item->amount, 2) }}</td>
+                                    <td class="text-center">
+                                        <form method="POST" action="{{ route('transactions.destroy', $item->id) }}" onsubmit="return confirm('ยืนยันการลบรายการนี้?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">×</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4 small">ไม่มีรายการรายรับในเดือนนี้</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
-        <div class="table-responsive">
-            <table class="table table-hover align-middle mb-0">
-                <thead class="table-light">
-                    <tr>
-                        <th>วันที่</th>
-                        <th>รายการ</th>
-                        <th class="text-end">จำนวนเงิน</th>
-                        <th class="text-center">จัดการ</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    @forelse($transactions as $item)
-                        <tr>
-                            <td class="text-muted small">{{ \Carbon\Carbon::parse($item->transaction_date)->format('d/m/Y') }}</td>
-                            <td class="fw-medium">{{ $item->title }}</td>
-                            <td class="text-end fw-bold {{ $item->type === 'income' ? 'text-success' : 'text-danger' }}">
-                                {{ $item->type === 'income' ? '+' : '-' }}{{ number_format($item->amount, 2) }}
-                            </td>
-                            <td class="text-center">
-                                <form method="POST" action="{{ route('transactions.destroy', $item->id) }}" onsubmit="return confirm('ยืนยันการลบรายการนี้?')">
-                                    @csrf
-                                    @method('DELETE')
-                                    <button type="submit" class="btn btn-sm btn-outline-danger">ลบ</button>
-                                </form>
-                            </td>
-                        </tr>
-                    @empty
-                        <tr>
-                            <td colspan="4" class="text-center text-muted py-4">ยังไม่มีรายการในเดือนนี้</td>
-                        </tr>
-                    @endforelse
-                </tbody>
-            </table>
+
+        <!-- ฝั่งขวา: ตารางรายจ่าย -->
+        <div class="col-md-6">
+            <div class="card border-0 shadow-sm h-100">
+                <div class="card-header bg-danger text-white py-3 d-flex justify-content-between align-items-center">
+                    <h6 class="mb-0 fw-bold">📉 รายการรายจ่าย</h6>
+                    <span class="badge bg-white text-danger">-{{ number_format($totalExpense, 2) }}</span>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light small">
+                            <tr>
+                                <th>วันที่</th>
+                                <th>รายการ</th>
+                                <th class="text-end">จำนวนเงิน</th>
+                                <th class="text-center">ลบ</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @forelse($expenses as $item)
+                                <tr>
+                                    <td class="text-muted small">{{ \Carbon\Carbon::parse($item->transaction_date)->format('d/m') }}</td>
+                                    <td class="fw-medium">{{ $item->title }}</td>
+                                    <td class="text-end fw-bold text-danger">-{{ number_format($item->amount, 2) }}</td>
+                                    <td class="text-center">
+                                        <form method="POST" action="{{ route('transactions.destroy', $item->id) }}" onsubmit="return confirm('ยืนยันการลบรายการนี้?')">
+                                            @csrf
+                                            @method('DELETE')
+                                            <button type="submit" class="btn btn-sm btn-outline-danger py-0 px-2">×</button>
+                                        </form>
+                                    </td>
+                                </tr>
+                            @empty
+                                <tr>
+                                    <td colspan="4" class="text-center text-muted py-4 small">ไม่มีรายการรายจ่ายในเดือนนี้</td>
+                                </tr>
+                            @endforelse
+                        </tbody>
+                    </table>
+                </div>
+            </div>
         </div>
     </div>
-</div>
 
+</div>
 </body>
 </html>

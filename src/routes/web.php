@@ -15,6 +15,7 @@ Route::middleware('guest')->group(function () {
 // เส้นทางที่ต้องล็อกอินก่อนเท่านั้นถึงจะเข้าได้
 Route::middleware('auth')->group(function () {
     Route::get('/', [TransactionController::class, 'index'])->name('pocketlog.index');
+    Route::get('/dashboard', [TransactionController::class, 'dashboard'])->name('pocketlog.dashboard');
     Route::post('/transactions', [TransactionController::class, 'store'])->name('transactions.store');
     Route::delete('/transactions/{transaction}', [TransactionController::class, 'destroy'])->name('transactions.destroy');
     Route::post('/logout', [AuthController::class, 'logout'])->name('logout');

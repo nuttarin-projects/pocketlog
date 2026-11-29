@@ -14,5 +14,9 @@ RUN apt-get update && apt-get install -y \
 # ติดตั้ง Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
+# ตั้งค่า Timezone เป็นเวลาประเทศไทย
+ENV TZ=Asia/Bangkok
+RUN ln -snf /usr/share/zoneinfo/$TZ /etc/localtime && echo $TZ > /etc/timezone
+
 # กำหนดโฟลเดอร์ทำงาน
 WORKDIR /var/www/html
