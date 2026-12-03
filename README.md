@@ -11,10 +11,11 @@
   - กราฟแท่งเปรียบเทียบรายรับ-รายจ่ายทั้ง 12 เดือน (Chart.js)
   - ตารางสรุปตัวเลขรายเดือนครบทั้ง 12 เดือน พร้อมปุ่มลิงก์ดูรายการย้อนหลังของแต่ละเดือน
   - กราฟเปรียบเทียบรายรับ-รายจ่ายข้ามปี **YoY (Year-over-Year)** ย้อนหลัง 5 ปี
+- **Clean Architecture (Frontend):** จัดโครงสร้างด้วย **Blade Layout** และแยกไฟล์ **CSS / JavaScript** ออกจากไฟล์ View เพื่อความเป็นระเบียบและดูแลรักษาง่าย
 
 ## 🛠️ เทคโนโลยีที่ใช้ (Tech Stack)
 - **Backend:** PHP 8.3, Laravel Framework
-- **Frontend:** Blade Template, Bootstrap 5, Chart.js
+- **Frontend:** Blade Template (Layout Inheritance), Bootstrap 5, Google Fonts (Prompt), Chart.js
 - **Web Server:** Nginx (Alpine)
 - **Database:** MySQL (เชื่อมต่อผ่าน Shared Docker Network)
 - **Environment:** Docker & Docker Compose
@@ -78,10 +79,24 @@
 pocketlog/
 ├── docker/
 │   ├── nginx/
-│   │   └── default.conf    # ตั้งค่า Nginx Web Server
+│   │   └── default.conf              # ตั้งค่า Nginx Web Server
 │   └── php/
-│       └── Dockerfile      # ตั้งค่า PHP 8.3-FPM และ Composer
-├── src/                    # โค้ดโปรเจกต์ Laravel ทั้งหมด
-├── docker-compose.yml      # ตั้งค่า Container (เชื่อมต่อ shared_db_net)
-└── README.md               # คู่มือการติดตั้งและใช้งาน
+│       └── Dockerfile                # ตั้งค่า PHP 8.3-FPM, Composer และ Timezone
+├── src/                              # โค้ดโปรเจกต์ Laravel ทั้งหมด
+│   ├── app/Http/Controllers/
+│   │   ├── AuthController.php        # จัดการสมัครสมาชิก, เข้าสู่ระบบ และออกจากระบบ
+│   │   └── TransactionController.php # จัดการรายรับ-รายจ่าย และคำนวณข้อมูล Dashboard
+│   ├── public/
+│   │   ├── css/
+│   │   │   └── style.css             # สไตล์ชีตกลาง (ฟอนต์ Prompt และขนาดตัวอักษร)
+│   │   └── js/
+│   │       └── dashboard-charts.js   # สคริปต์วาดกราฟ 12 เดือน และกราฟ YoY
+│   └── resources/views/
+│       ├── auth/                     # หน้า Login และ Register
+│       ├── layouts/
+│       │   └── app.blade.php         # เทมเพลตหลักของเว็บไซต์ (Blade Layout)
+│       ├── dashboard.blade.php       # หน้า Dashboard สรุปรายเดือนและรายปี
+│       └── pocketlog.blade.php       # หน้าหลักบันทึกรายการรายวัน
+├── docker-compose.yml                # ตั้งค่า Container (เชื่อมต่อ shared_db_net)
+└── README.md                         # คู่มือการติดตั้งและใช้งาน
 ```

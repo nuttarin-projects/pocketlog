@@ -1,0 +1,11 @@
+body {
+    font-family: 'Prompt', sans-serif;
+    font-size: 18px;
+    background-color: #f8f9fa;
+}
+.small, small {
+    font-size: 1rem !important;
+}
+.table, .form-control, .form-select, .btn {
+    font-size: 1rem;
+}

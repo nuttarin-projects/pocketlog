@@ -1,15 +1,7 @@
-<!doctype html>
-<html lang="th">
-<head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Dashboard - PocketLog</title>
-    <!-- Bootstrap 5 CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-</head>
-<body class="bg-light">
+@extends('layouts.app')
 
+@section('title', 'Dashboard สรุปยอด - PocketLog')
+@section('content')
 <div class="container py-4" style="max-width: 1100px;">
     <!-- ส่วนหัวและเมนูสลับหน้า -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
@@ -69,7 +61,10 @@
             </span>
         </div>
         <div class="card-body">
-            <canvas id="yearlyChart" height="100"></canvas>
+            <canvas id="yearlyChart" height="100"
+                    data-incomes='@json($monthlyIncomes)'
+                    data-expenses='@json($monthlyExpenses)'>
+            </canvas>
         </div>
     </div>
 
@@ -137,69 +132,19 @@
             <h6 class="mb-0 fw-bold">📈 กราฟเปรียบเทียบรายรับ - รายจ่าย รายปี (YoY ย้อนหลัง 5 ปี)</h6>
         </div>
         <div class="card-body">
-            <canvas id="yoyChart" height="90"></canvas>
+            <canvas id="yoyChart" height="90"
+                data-labels='@json($yoyLabels)'
+                data-incomes='@json($yoyIncomes)'
+                data-expenses='@json($yoyExpenses)'>
+        </canvas>
         </div>
     </div>
 
 </div>
+@endsection
 
-<script>
-    const ctx = document.getElementById('yearlyChart').getContext('2d');
-    new Chart(ctx, {
-        type: 'bar',
-        data: {
-            labels: ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'],
-            datasets: [
-                {
-                    label: 'รายรับ (บาท)',
-                    data: @json($monthlyIncomes),
-                    backgroundColor: 'rgba(25, 135, 84, 0.75)',
-                    borderRadius: 4
-                },
-                {
-                    label: 'รายจ่าย (บาท)',
-                    data: @json($monthlyExpenses),
-                    backgroundColor: 'rgba(220, 53, 69, 0.75)',
-                    borderRadius: 4
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
+@push('scripts')
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script src="{{ asset('js/dashboard-charts.js') }}"></script>
 
-    // กราฟเปรียบเทียบรายปี (YoY)
-    const yoyCtx = document.getElementById('yoyChart').getContext('2d');
-    new Chart(yoyCtx, {
-        type: 'bar',
-        data: {
-            labels: @json($yoyLabels),
-            datasets: [
-                {
-                    label: 'รายรับรวมทั้งปี (บาท)',
-                    data: @json($yoyIncomes),
-                    backgroundColor: 'rgba(25, 135, 84, 0.85)',
-                    borderRadius: 5
-                },
-                {
-                    label: 'รายจ่ายรวมทั้งปี (บาท)',
-                    data: @json($yoyExpenses),
-                    backgroundColor: 'rgba(220, 53, 69, 0.85)',
-                    borderRadius: 5
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            scales: {
-                y: { beginAtZero: true }
-            }
-        }
-    });
-</script>
-</body>
-</html>
+@endpush

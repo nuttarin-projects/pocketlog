@@ -1,14 +1,6 @@
-<!DOCTYPE html>
-<html lang="th">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PocketLog - บัญชีรายรับรายจ่าย</title>
-    <!-- Bootstrap 5 CDN -->
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.0.2/dist/css/bootstrap.min.css" rel="stylesheet" integrity="sha384-EVSTQN3/azprG1Anm3QDgpJLIm9Nao0Yz1ztcQTwFspd3yD65VohhpuuCOmLASjC" crossorigin="anonymous">
-</head>
-<body class="bg-light">
+@extends('layouts.app')
 
+@section('content')
 <div class="container py-4" style="max-width: 1100px;">
     <!-- ส่วนหัว ชื่อผู้ใช้ ปุ่มออกจากระบบ และตัวเลือกเดือน -->
     <div class="d-flex flex-column flex-md-row justify-content-between align-items-center mb-4 gap-3">
@@ -188,5 +180,4 @@
     </div>
 
 </div>
-</body>
-</html>
+@endsection
